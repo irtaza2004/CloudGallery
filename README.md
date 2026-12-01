@@ -1,73 +1,28 @@
-# React + TypeScript + Vite
+# CloudGallery
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A serverless, cloud-native photo management application built with **React**, **TypeScript**, and **Vite**, powered by **AWS Amplify Gen 3** (`ap-south-1`).
 
-Currently, two official plugins are available:
+- **Live Application:** https://cloudgallery.amplify.app/
+- **AWS Region:** Asia Pacific (Mumbai) — `ap-south-1`
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features & AWS Architecture
 
-## React Compiler
+- **Frontend Hosting:** Built and deployed over HTTPS via **AWS Amplify Hosting** from `main`.
+- **Authentication & RBAC:** Federated **Google OAuth 2.0** sign-in via **Amazon Cognito** (`ap-south-1_qkKLo37t9`) with group-based access control (`Admins` and `Users`).
+- **API & Metadata Persistence:** **AWS AppSync (GraphQL)** backed by **Amazon DynamoDB** (`Photo` model storing `id`, `title`, `s3Key`, and `owner`).
+- **Object Storage:** Direct, IAM-scoped image uploads and deletions in **Amazon S3** (`cloudGalleryStorage`).
+- **Observability:** Runtime execution logs, invocation/error metrics, and proactive alerting (`CloudGallery-Lambda-Error-Alarm`) in **Amazon CloudWatch**.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## CI/CD & DevSecOps (`.github/workflows/ci.yml`)
 
-## Expanding the ESLint configuration
+Every push and pull request to `main` automatically runs:
+1. **Linting & Build:** ESLint (`npm run lint`) and TypeScript + Vite production build (`npm run build`).
+2. **Dependency Audit:** Vulnerability scanning via `npm audit --audit-level=high`.
+3. **Secret Scanning:** Full-history credential detection via **Gitleaks**.
+4. **Static Analysis (SAST):** Automated JavaScript/TypeScript security analysis via **GitHub CodeQL**.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Local Development
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
-
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x';
-import reactDom from 'eslint-plugin-react-dom';
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
-```
+```bash
+npm install
+npm run dev
