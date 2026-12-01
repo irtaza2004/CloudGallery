@@ -13,20 +13,13 @@ export const auth = defineAuth({
           email: 'email',
         },
       },
-      callbackUrls: [
-        'http://localhost:5173/',
-        'http://localhost:5173/callback',
-      ],
-      logoutUrls: [
-        'http://localhost:5173/',
-      ],
+      callbackUrls: ['http://localhost:5173/', 'http://localhost:5173/callback'],
+      logoutUrls: ['http://localhost:5173/'],
     },
   },
   groups: ['Admins', 'Users'],
   triggers: {
     postConfirmation,
   },
-  access: (allow) => [
-    allow.resource(postConfirmation).to(['addUserToGroup']),
-  ],
+  access: (allow) => [allow.resource(postConfirmation).to(['addUserToGroup'])],
 });

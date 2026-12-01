@@ -1,10 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import {
-  getCurrentUser,
-  signInWithRedirect,
-  signOut,
-  fetchAuthSession,
-} from 'aws-amplify/auth';
+import { getCurrentUser, signInWithRedirect, signOut, fetchAuthSession } from 'aws-amplify/auth';
 import { uploadData, getUrl, remove } from 'aws-amplify/storage';
 import { generateClient } from 'aws-amplify/data';
 import outputs from '../amplify_outputs.json';
@@ -41,9 +36,7 @@ export default function App() {
   const [restResponse, setRestResponse] = useState<string>('');
   const [statusMessage, setStatusMessage] = useState<string>('');
 
-  const restApiUrl = (
-    outputs as { custom?: { restApiUrl?: string } }
-  ).custom?.restApiUrl;
+  const restApiUrl = (outputs as { custom?: { restApiUrl?: string } }).custom?.restApiUrl;
 
   async function loadPhotos() {
     const { data } = await client.models.Photo.list();
@@ -63,35 +56,44 @@ export default function App() {
     setPhotos(items);
   }
 
-  async function refreshSessionAndGallery() {
-    try {
-      const user = await getCurrentUser();
-      const session = await fetchAuthSession();
-      const idToken = session.tokens?.idToken;
-      const rawGroups =
-        (idToken?.payload['cognito:groups'] as string[] | undefined) ?? [];
-
-      const emailOrId =
-        (idToken?.payload.email as string | undefined) ??
-        user.signInDetails?.loginId ??
-        user.username;
-
-      setUserEmail(emailOrId);
-      setCurrentUserId(emailOrId);
-      setRole(getCleanRole(rawGroups));
-      await loadPhotos();
-    } catch {
-      setUserEmail(null);
-      setCurrentUserId('');
-      setRole('Member');
-      setPhotos([]);
-    } finally {
-      setLoadingAuth(false);
-    }
-  }
-
   useEffect(() => {
-    refreshSessionAndGallery();
+    let active = true;
+
+    async function initSession() {
+      try {
+        const user = await getCurrentUser();
+        const session = await fetchAuthSession();
+        const idToken = session.tokens?.idToken;
+        const rawGroups = (idToken?.payload['cognito:groups'] as string[] | undefined) ?? [];
+
+        const emailOrId =
+          (idToken?.payload.email as string | undefined) ??
+          user.signInDetails?.loginId ??
+          user.username;
+
+        if (!active) return;
+        setUserEmail(emailOrId);
+        setCurrentUserId(emailOrId);
+        setRole(getCleanRole(rawGroups));
+        await loadPhotos();
+      } catch {
+        if (!active) return;
+        setUserEmail(null);
+        setCurrentUserId('');
+        setRole('Member');
+        setPhotos([]);
+      } finally {
+        if (active) {
+          setLoadingAuth(false);
+        }
+      }
+    }
+
+    void initSession();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function handleUpload(e: FormEvent) {
@@ -180,9 +182,7 @@ export default function App() {
       const text = await res.text();
       setRestResponse(`Authorized (${res.status}): ${text}`);
     } catch (err) {
-      setRestResponse(
-        `REST API check failed: ${err instanceof Error ? err.message : String(err)}`
-      );
+      setRestResponse(`REST API check failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -200,8 +200,8 @@ export default function App() {
       <main style={{ maxWidth: 520, margin: '64px auto', padding: 24 }}>
         <h1>CloudGallery</h1>
         <p>
-          Welcome! Sign in with Google to upload photos to Amazon S3, browse the
-          shared gallery, and test authenticated serverless APIs.
+          Welcome! Sign in with Google to upload photos to Amazon S3, browse the shared gallery, and
+          test authenticated serverless APIs.
         </p>
         <button
           onClick={() => signInWithRedirect({ provider: 'Google' })}
@@ -229,8 +229,7 @@ export default function App() {
         <div>
           <h1 style={{ margin: 0 }}>CloudGallery</h1>
           <p style={{ margin: '6px 0 0' }}>
-            Welcome, <strong>{userEmail}</strong> — Account Role:{' '}
-            <strong>{role}</strong>
+            Welcome, <strong>{userEmail}</strong> — Account Role: <strong>{role}</strong>
           </p>
           <p style={{ margin: '4px 0 0', fontSize: 14, color: '#555' }}>
             {role === 'Admin'
@@ -238,10 +237,7 @@ export default function App() {
               : 'You have Member permissions: you can upload photos, view the gallery, and delete your own uploaded photos.'}
           </p>
         </div>
-        <button
-          onClick={() => signOut()}
-          style={{ padding: '8px 14px', cursor: 'pointer' }}
-        >
+        <button onClick={() => signOut()} style={{ padding: '8px 14px', cursor: 'pointer' }}>
           Sign out
         </button>
       </header>
@@ -255,10 +251,7 @@ export default function App() {
         }}
       >
         <h2 style={{ marginTop: 0 }}>Upload a Photo</h2>
-        <form
-          onSubmit={handleUpload}
-          style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-        >
+        <form onSubmit={handleUpload} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <input
             type="text"
             placeholder="Photo title (e.g., Sunset over Lahore)"
@@ -286,9 +279,7 @@ export default function App() {
             {uploading ? 'Uploading...' : 'Upload Photo'}
           </button>
         </form>
-        {statusMessage && (
-          <p style={{ marginTop: 12, fontWeight: 500 }}>{statusMessage}</p>
-        )}
+        {statusMessage && <p style={{ marginTop: 12, fontWeight: 500 }}>{statusMessage}</p>}
       </section>
 
       <section
@@ -301,13 +292,9 @@ export default function App() {
       >
         <h2 style={{ marginTop: 0 }}>Serverless REST API Check</h2>
         <p style={{ marginTop: 0, fontSize: 14, color: '#555' }}>
-          Sends your Cognito JWT token to verify authenticated access to API
-          Gateway + Lambda.
+          Sends your Cognito JWT token to verify authenticated access to API Gateway + Lambda.
         </p>
-        <button
-          onClick={handleCallRestApi}
-          style={{ padding: '8px 14px', cursor: 'pointer' }}
-        >
+        <button onClick={handleCallRestApi} style={{ padding: '8px 14px', cursor: 'pointer' }}>
           Verify Protected API
         </button>
         {restResponse && (
@@ -340,8 +327,7 @@ export default function App() {
           >
             {photos.map((photo) => {
               const canDelete =
-                role === 'Admin' ||
-                Boolean(currentUserId && photo.uploadedBy === currentUserId);
+                role === 'Admin' || Boolean(currentUserId && photo.uploadedBy === currentUserId);
 
               return (
                 <div
@@ -367,7 +353,13 @@ export default function App() {
                     <p style={{ margin: '0 0 8px', fontSize: 14 }}>{photo.caption}</p>
                   )}
                   {photo.uploadedBy && (
-                    <p style={{ margin: '0 0 8px', fontSize: 12, color: '#6b7280' }}>
+                    <p
+                      style={{
+                        margin: '0 0 8px',
+                        fontSize: 12,
+                        color: '#6b7280',
+                      }}
+                    >
                       Uploaded by {photo.uploadedBy}
                     </p>
                   )}
