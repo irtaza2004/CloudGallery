@@ -33,5 +33,8 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",
     "vite": "^8.4.0"
+  },
+  "overrides": {
+    "@graphql-tools/utils": "^12.0.1"
   }
 }
