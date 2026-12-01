@@ -28,9 +28,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund --include=optional
 
-      - name: Install Linux x64 Rolldown native binding
+      - name: Install Linux x64 native bindings for Rolldown and lightningcss
         if: runner.os == 'Linux' && runner.arch == 'X64'
-        run: npm install --no-save --no-audit --no-fund @rolldown/binding-linux-x64-gnu
+        run: npm install --no-save --no-audit --no-fund @rolldown/binding-linux-x64-gnu lightningcss-linux-x64-gnu
 
       - name: Run ESLint
         run: npm run lint
