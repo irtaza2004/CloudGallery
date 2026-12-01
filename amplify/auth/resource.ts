@@ -13,7 +13,10 @@ export const auth = defineAuth({
           email: 'email',
         },
       },
-      callbackUrls: ['https://cloudgallery.amplify.app/', 'https://cloudgallery.amplify.app/callback'],
+      callbackUrls: [
+        'https://cloudgallery.amplify.app/',
+        'https://cloudgallery.amplify.app/callback',
+      ],
       logoutUrls: ['https://cloudgallery.amplify.app/'],
     },
   },
