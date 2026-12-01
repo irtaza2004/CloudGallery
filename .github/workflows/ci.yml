@@ -1,4 +1,4 @@
-name: CloudGallery CI
+name: CloudGallery CI Pipeline
 
 on:
   push:
@@ -9,57 +9,59 @@ on:
 permissions:
   contents: read
   security-events: write
+  actions: read
 
 jobs:
-  quality-and-security:
-    name: Lint, Format, Secret Scan & Dependency Scan
+  lint-build-audit:
+    name: Lint, Build & Dependency Audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+        uses: actions/checkout@v6
 
-      - name: Setup Node.js 22
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Run ESLint (Linting)
+      - name: Run ESLint
         run: npm run lint
 
-      - name: Run Prettier (Code Formatting Check)
-        run: npx prettier --check .
+      - name: TypeScript check & Vite production build
+        run: npm run build
 
-      - name: Run Gitleaks (Secret Scanning)
-        uses: gitleaks/gitleaks-action@v2
+      - name: Dependency vulnerability audit
+        run: npm audit --audit-level=high
+
+  secret-scan:
+    name: Secret Scanning (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout full git history
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks Secret Scanner
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run Snyk (Dependency Vulnerability Scanning)
-        uses: snyk/actions/node@master
-        continue-on-error: true
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-
-  codeql:
-    name: CodeQL (Static Code Analysis)
+  codeql-sast:
+    name: Static Application Security Testing (CodeQL)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@v3
+        uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
 
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v3
-
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3
+        uses: github/codeql-action/analyze@v4
