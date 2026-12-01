@@ -5,15 +5,9 @@
     "user_pool_client_id": "69lbqi6n6d8mh9u0fl0dvl5l5n",
     "identity_pool_id": "ap-south-1:3da205b7-5b36-4df4-a6e6-82ecc3113122",
     "mfa_methods": [],
-    "standard_required_attributes": [
-      "email"
-    ],
-    "username_attributes": [
-      "email"
-    ],
-    "user_verification_types": [
-      "email"
-    ],
+    "standard_required_attributes": ["email"],
+    "username_attributes": ["email"],
+    "user_verification_types": ["email"],
     "groups": [
       {
         "Admins": {
@@ -35,24 +29,14 @@
       "require_uppercase": true
     },
     "oauth": {
-      "identity_providers": [
-        "GOOGLE"
-      ],
+      "identity_providers": ["GOOGLE"],
       "redirect_sign_in_uri": [
         "https://cloudgallery.amplify.app/",
         "https://cloudgallery.amplify.app/callback"
       ],
-      "redirect_sign_out_uri": [
-        "https://cloudgallery.amplify.app/"
-      ],
+      "redirect_sign_out_uri": ["https://cloudgallery.amplify.app/"],
       "response_type": "code",
-      "scopes": [
-        "phone",
-        "email",
-        "openid",
-        "profile",
-        "aws.cognito.signin.user.admin"
-      ],
+      "scopes": ["phone", "email", "openid", "profile", "aws.cognito.signin.user.admin"],
       "domain": "0a1e6f7cdc09a27a9970.auth.ap-south-1.amazoncognito.com"
     },
     "unauthenticated_identities_enabled": true
@@ -61,9 +45,7 @@
     "url": "https://bziahysj2nbgdlhh6jlj7ad3fq.appsync-api.ap-south-1.amazonaws.com/graphql",
     "aws_region": "ap-south-1",
     "default_authorization_type": "AMAZON_COGNITO_USER_POOLS",
-    "authorization_types": [
-      "AWS_IAM"
-    ],
+    "authorization_types": ["AWS_IAM"],
     "model_introspection": {
       "version": 1,
       "models": {
@@ -135,35 +117,21 @@
                 "rules": [
                   {
                     "allow": "private",
-                    "operations": [
-                      "create",
-                      "read"
-                    ]
+                    "operations": ["create", "read"]
                   },
                   {
                     "provider": "userPools",
                     "ownerField": "owner",
                     "allow": "owner",
-                    "operations": [
-                      "read",
-                      "update",
-                      "delete"
-                    ],
+                    "operations": ["read", "update", "delete"],
                     "identityClaim": "cognito:username"
                   },
                   {
                     "groupClaim": "cognito:groups",
                     "provider": "userPools",
                     "allow": "groups",
-                    "operations": [
-                      "create",
-                      "read",
-                      "update",
-                      "delete"
-                    ],
-                    "groups": [
-                      "Admins"
-                    ]
+                    "operations": ["create", "read", "update", "delete"],
+                    "groups": ["Admins"]
                   }
                 ]
               }
@@ -190,49 +158,17 @@
         "aws_region": "ap-south-1",
         "paths": {
           "user-photos/*": {
-            "authenticated": [
-              "get",
-              "list"
-            ],
-            "groupsUsers": [
-              "get",
-              "list",
-              "write",
-              "delete"
-            ],
-            "groupsAdmins": [
-              "get",
-              "list",
-              "write",
-              "delete"
-            ]
+            "authenticated": ["get", "list"],
+            "groupsUsers": ["get", "list", "write", "delete"],
+            "groupsAdmins": ["get", "list", "write", "delete"]
           },
           "user-photos/${cognito-identity.amazonaws.com:sub}/*": {
-            "entityidentity": [
-              "get",
-              "list",
-              "write",
-              "delete"
-            ]
+            "entityidentity": ["get", "list", "write", "delete"]
           },
           "gallery/*": {
-            "authenticated": [
-              "get",
-              "list",
-              "write"
-            ],
-            "groupsUsers": [
-              "get",
-              "list",
-              "write",
-              "delete"
-            ],
-            "groupsAdmins": [
-              "get",
-              "list",
-              "write",
-              "delete"
-            ]
+            "authenticated": ["get", "list", "write"],
+            "groupsUsers": ["get", "list", "write", "delete"],
+            "groupsAdmins": ["get", "list", "write", "delete"]
           }
         }
       }
