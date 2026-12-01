@@ -39,11 +39,11 @@
         "GOOGLE"
       ],
       "redirect_sign_in_uri": [
-        "http://localhost:5173/",
-        "http://localhost:5173/callback"
+        "https://cloudgallery.amplify.app/",
+        "https://cloudgallery.amplify.app/callback"
       ],
       "redirect_sign_out_uri": [
-        "http://localhost:5173/"
+        "https://cloudgallery.amplify.app/"
       ],
       "response_type": "code",
       "scopes": [
